@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz Bidimensional Animada</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #eef2f7;
+        }
+
+        .card {
+            border-radius: 20px;
+        }
+
+        .matrix-cell {
+            width: 80px;
+            height: 80px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+
+        .matrix-cell:focus {
+            transform: scale(1.15);
+            background-color: #d1e7ff;
+            box-shadow: 0 0 15px rgba(13, 110, 253, 0.5);
+        }
+
+        .animated-cell {
+            animation: pop 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-cell {
+            width: 80px;
+            height: 80px;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 22px;
+            font-weight: bold;
+            background-color: white;
+            transition: 0.4s;
+        }
+
+        .result-cell.show {
+            animation: mostrar 0.5s ease;
+        }
+
+        @keyframes mostrar {
+            0% {
+                transform: translateY(-20px);
+                opacity: 0;
+                background-color: #0d6efd;
+                color: white;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .position-label {
+            font-size: 12px;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container py-5">
+
+        <div class="card shadow-lg">
+            <div class="card-body">
+
+                <h2 class="text-center mb-4">
+                    Matriz Bidimensional
+                </h2>
+
+                <div class="row mb-4">
+
+                    <div class="col-md-3">
+                        <label>Filas</label>
+                        <input type="number" id="filas" class="form-control" value="3" min="1">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Columnas</label>
+                        <input type="number" id="columnas" class="form-control" value="3" min="1">
+                    </div>
+
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" onclick="crearMatriz()">
+                            Crear Matriz
+                        </button>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <h4>Insertar Datos</h4>
+
+                <div id="contenedorMatriz" class="mb-4"></div>
+
+                <div class="text-center">
+                    <button class="btn btn-success btn-lg" onclick="mostrarMatriz()">
+                        Mostrar Matriz
+                    </button>
+                </div>
+
+                <hr>
+
+                <h3 class="text-center">Visualización de la Matriz</h3>
+
+                <div id="resultado" class="d-flex justify-content-center mt-4"></div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        let matriz = [];
+
+        function crearMatriz() {
+
+            let filas = parseInt(document.getElementById("filas").value);
+            let columnas = parseInt(document.getElementById("columnas").value);
+
+            let contenedor = document.getElementById("contenedorMatriz");
+
+            let tabla = '<table class="table table-bordered text-center">';
+
+            for (let i = 0; i < filas; i++) {
+
+                tabla += '<tr>';
+
+                for (let j = 0; j < columnas; j++) {
+
+                    tabla += `
+            <td>
+                <div class="position-label">[${i}][${j}]</div>
+
+                <input 
+                    type="text"
+                    maxlength="3"
+                    class="form-control matrix-cell"
+                    id="celda-${i}-${j}"
+                    oninput="animarCelda(this)"
+                >
+            </td>
+            `;
+                }
+
+                tabla += '</tr>';
+            }
+
+            tabla += '</table>';
+
+            contenedor.innerHTML = tabla;
+        }
+
+        function animarCelda(input) {
+
+            input.classList.remove("animated-cell");
+
+            void input.offsetWidth;
+
+            input.classList.add("animated-cell");
+        }
+
+        async function mostrarMatriz() {
+
+            let filas = parseInt(document.getElementById("filas").value);
+            let columnas = parseInt(document.getElementById("columnas").value);
+
+            matriz = [];
+
+            let resultado = document.getElementById("resultado");
+
+            resultado.innerHTML = "";
+
+            let tabla = document.createElement("table");
+
+            tabla.className = "table table-bordered text-center w-auto";
+
+            for (let i = 0; i < filas; i++) {
+
+                matriz[i] = [];
+
+                let fila = document.createElement("tr");
+
+                for (let j = 0; j < columnas; j++) {
+
+                    let valor = document.getElementById(`celda-${i}-${j}`).value;
+
+                    matriz[i][j] = valor;
+
+                    let celda = document.createElement("td");
+
+                    celda.className = "result-cell";
+
+                    fila.appendChild(celda);
+
+                }
+
+                tabla.appendChild(fila);
+            }
+
+            resultado.appendChild(tabla);
+
+            // Mostrar valores animados
+            for (let i = 0; i < filas; i++) {
+
+                for (let j = 0; j < columnas; j++) {
+
+                    let celdaVisual = tabla.rows[i].cells[j];
+
+                    await esperar(300);
+
+                    celdaVisual.innerHTML = `
+                <div>${matriz[i][j]}</div>
+                <small>[${i}][${j}]</small>
+            `;
+
+                    celdaVisual.classList.add("show");
+                }
+            }
+        }
+
+        function esperar(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        crearMatriz();
+
+    </script>
+
+</body>
+
+</html>
